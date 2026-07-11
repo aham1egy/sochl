@@ -1,0 +1,180 @@
+<%- include('partials/head', { title: 'البحث' }) %>
+
+<div class="search-page">
+  <div class="search-header">
+    <form action="/search" method="GET" class="search-form">
+      <div class="search-input-group">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input type="text" name="q" value="<%= typeof query !== 'undefined' && query ? query : '' %>" placeholder="ابحث عن أشخاص أو منشورات أو وسوم..." class="search-input" autofocus>
+      </div>
+      <div class="search-filters">
+        <select name="type" class="filter-select">
+          <option value="all" <%= (typeof type !== 'undefined' && type === 'all') || !type ? 'selected' : '' %>>الكل</option>
+          <option value="users" <%= typeof type !== 'undefined' && type === 'users' ? 'selected' : '' %>>الأشخاص</option>
+          <option value="posts" <%= typeof type !== 'undefined' && type === 'posts' ? 'selected' : '' %>>المنشورات</option>
+          <option value="hashtags" <%= typeof type !== 'undefined' && type === 'hashtags' ? 'selected' : '' %>>الوسوم</option>
+        </select>
+        <select name="sort" class="filter-select">
+          <option value="recent" <%= (typeof sort !== 'undefined' && sort === 'recent') || !sort ? 'selected' : '' %>>الأحدث</option>
+          <option value="popular" <%= typeof sort !== 'undefined' && sort === 'popular' ? 'selected' : '' %>>الأكثر شعبية</option>
+        </select>
+        <button type="submit" class="btn btn-primary">بحث</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- No Query - Show Trending -->
+  <% if (typeof query === 'undefined' || !query) { %>
+  <div class="search-trending">
+    <% if (typeof trending !== 'undefined' && trending && trending.length > 0) { %>
+    <div class="search-section">
+      <h3>الأكثر رواجاً</h3>
+      <div class="trending-list">
+        <% trending.forEach(function(post) { %>
+        <a href="/posts/<%= post.id %>" class="trending-item">
+          <div class="trending-item-info">
+            <div class="trending-item-author">
+              <span><%= post.display_name %></span>
+            </div>
+            <strong><%= post.content.substring(0, 80) %><%= post.content.length > 80 ? '...' : '' %></strong>
+            <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg> <%= post.likes_count || 0 %> &nbsp; <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg> <%= post.comments_count || 0 %></span>
+          </div>
+        </a>
+        <% }); %>
+      </div>
+    </div>
+    <% } %>
+
+    <% if (typeof trendingTags !== 'undefined' && trendingTags && trendingTags.length > 0) { %>
+    <div class="search-section">
+      <h3>وسوم رائجة</h3>
+      <div class="hashtags-list">
+        <% trendingTags.forEach(function(tag) { %>
+        <a href="/search?q=%23<%= tag.tag %>" class="hashtag-chip">#<%= tag.tag %> <span><%= tag.count %></span></a>
+        <% }); %>
+      </div>
+    </div>
+    <% } %>
+
+    <% if (typeof suggestions !== 'undefined' && suggestions && suggestions.length > 0) { %>
+    <div class="search-section">
+      <h3>مقترحات لك</h3>
+      <div class="search-suggestions">
+        <% suggestions.forEach(function(s) { %>
+        <div class="search-suggestion-item">
+          <img src="<%= s.avatar || '/images/default-avatar.svg' %>" alt="" loading="lazy">
+          <div class="suggestion-info">
+            <a href="/<%= s.username %>"><strong><%= s.display_name %></strong></a>
+            <span>@<%= s.username %></span>
+          </div>
+          <form action="/follow" method="POST">
+            <input type="hidden" name="username" value="<%= s.username %>">
+            <button type="submit" class="btn btn-sm btn-outline">متابعة</button>
+          </form>
+        </div>
+        <% }); %>
+      </div>
+    </div>
+    <% } %>
+  </div>
+
+  <!-- With Query - Show Results -->
+  <% } else { %>
+
+  <!-- Users Results -->
+  <% if ((typeof type === 'undefined' || type === 'all' || type === 'users') && typeof users !== 'undefined' && users && users.length > 0) { %>
+  <div class="search-section">
+    <h3>الأشخاص</h3>
+    <div class="search-results-list">
+      <% users.forEach(function(u) { %>
+      <div class="search-result-user">
+        <img src="<%= u.avatar || '/images/default-avatar.svg' %>" alt="" loading="lazy">
+        <div class="result-user-info">
+          <a href="/<%= u.username %>"><strong><%= u.display_name %></strong></a>
+          <span>@<%= u.username %></span>
+          <% if (u.bio) { %><p><%= u.bio.substring(0, 80) %></p><% } %>
+        </div>
+        <form action="/follow" method="POST">
+          <input type="hidden" name="username" value="<%= u.username %>">
+          <button type="submit" class="btn btn-sm <%= u.is_following ? 'btn-outline' : 'btn-primary' %>">
+            <%= u.is_following ? 'إلغاء المتابعة' : 'متابعة' %>
+          </button>
+        </form>
+      </div>
+      <% }); %>
+    </div>
+  </div>
+  <% } %>
+
+  <!-- Posts Results -->
+  <% if ((typeof type === 'undefined' || type === 'all' || type === 'posts') && typeof results !== 'undefined' && results && results.length > 0) { %>
+  <div class="search-section">
+    <h3>المنشورات</h3>
+    <div class="search-results-posts">
+      <% results.forEach(function(post) { %>
+      <article class="post-card" data-post-id="<%= post.id %>">
+        <div class="post-header">
+          <img src="<%= post.avatar || '/images/default-avatar.svg' %>" alt="" class="post-avatar" loading="lazy">
+          <div class="post-header-info">
+            <div class="post-header-names">
+              <a href="/<%= post.username %>" class="post-author"><%= post.display_name %></a>
+              <a href="/<%= post.username %>" class="post-username">@<%= post.username %></a>
+              <% if (post.is_edited) { %><span class="edited-badge">معدّل</span><% } %>
+            </div>
+            <div class="post-meta">
+              <a href="/posts/<%= post.id %>" class="post-time" data-time="<%= post.created_at %>"></a>
+            </div>
+          </div>
+        </div>
+        <div class="post-content">
+          <%= post.content.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" rel="noopener">$1</a>').replace(/@(\w+)/g,'<a href="/$1" class="mention">@$1</a>').replace(/#(\S+)/g,'<a href="/search?q=%23$1" class="hashtag">#$1</a>').replace(/\n/g,'<br>') %>
+        </div>
+        <% if (post.image) { %>
+        <div class="post-image"><img src="<%= post.image %>" alt="" loading="lazy"></div>
+        <% } %>
+        <div class="post-stats">
+          <span class="stat-views"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg> <%= post.views_count || 0 %></span>
+        </div>
+        <div class="post-actions">
+          <button class="action-btn like-btn <%= post.is_liked ? 'active' : '' %>" onclick="toggleLike(<%= post.id %>, this)">
+            <svg viewBox="0 0 24 24" fill="<%= post.is_liked ? 'currentColor' : 'none' %>" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+            <span><%= post.likes_count || 0 %></span>
+          </button>
+          <a href="/posts/<%= post.id %>" class="action-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>
+            <span><%= post.comments_count || 0 %></span>
+          </a>
+        </div>
+      </article>
+      <% }); %>
+    </div>
+  </div>
+  <% } %>
+
+  <!-- Hashtags Results -->
+  <% if ((typeof type === 'undefined' || type === 'all' || type === 'hashtags') && typeof hashtags !== 'undefined' && hashtags && hashtags.length > 0) { %>
+  <div class="search-section">
+    <h3>الوسوم</h3>
+    <div class="hashtags-list">
+      <% hashtags.forEach(function(tag) { %>
+      <a href="/search?q=%23<%= tag.tag %>" class="hashtag-chip">#<%= tag.tag %> <span><%= tag.count %> منشور</span></a>
+      <% }); %>
+    </div>
+  </div>
+  <% } %>
+
+  <!-- No Results -->
+  <% if (((typeof users === 'undefined' || !users || users.length === 0) && (typeof type === 'undefined' || type === 'all' || type === 'users')) || ((typeof results === 'undefined' || !results || results.length === 0) && (typeof type === 'undefined' || type === 'all' || type === 'posts')) || ((typeof hashtags === 'undefined' || !hashtags || hashtags.length === 0) && (typeof type === 'undefined' || type === 'all' || type === 'hashtags'))) { %>
+    <% if ((typeof users !== 'undefined' && users && users.length === 0) || (typeof results !== 'undefined' && results && results.length === 0) || (typeof hashtags !== 'undefined' && hashtags && hashtags.length === 0)) { %>
+    <div class="empty-state">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      <p>لا توجد نتائج لـ "<%= query %>"</p>
+      <span>حاول البحث بكلمات مختلفة</span>
+    </div>
+    <% } %>
+  <% } %>
+
+  <% } %>
+</div>
+
+<%- include('partials/footer') %>

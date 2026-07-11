@@ -1,0 +1,77 @@
+<%- include('partials/head', { title: 'استكشاف' }) %>
+
+<div class="explore-page">
+  <!-- Trending Posts -->
+  <div class="explore-section">
+    <h2 class="section-title">منشورات رائجة</h2>
+    <div class="explore-grid">
+      <% if (posts && posts.length > 0) { %>
+        <% posts.forEach(function(post) { %>
+        <a href="/posts/<%= post.id %>" class="explore-card">
+          <% if (post.image) { %>
+          <div class="explore-card-image">
+            <img src="<%= post.image %>" alt="" loading="lazy">
+          </div>
+          <% } %>
+          <div class="explore-card-body">
+            <div class="explore-card-author">
+              <img src="<%= post.avatar || '/images/default-avatar.svg' %>" alt="" loading="lazy">
+              <span><%= post.display_name %></span>
+            </div>
+            <p class="explore-card-text"><%= post.content.substring(0, 100) %><%= post.content.length > 100 ? '...' : '' %></p>
+            <div class="explore-card-stats">
+              <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg> <%= post.likes_count || 0 %></span>
+              <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg> <%= post.comments_count || 0 %></span>
+              <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg> <%= post.views_count || 0 %></span>
+            </div>
+          </div>
+        </a>
+        <% }); %>
+      <% } else { %>
+      <div class="empty-state">
+        <p>لا توجد منشورات رائجة حالياً</p>
+      </div>
+      <% } %>
+    </div>
+  </div>
+
+  <!-- Trending Hashtags -->
+  <% if (trendingTags && trendingTags.length > 0) { %>
+  <div class="explore-section">
+    <h2 class="section-title">وسوم رائجة</h2>
+    <div class="trending-tags">
+      <% trendingTags.forEach(function(tag) { %>
+      <a href="/search?q=%23<%= tag.tag %>" class="trending-tag-item">
+        <span class="tag-name">#<%= tag.tag %></span>
+        <span class="tag-count"><%= tag.count %> منشور</span>
+      </a>
+      <% }); %>
+    </div>
+  </div>
+  <% } %>
+
+  <!-- User Suggestions -->
+  <% if (suggestions && suggestions.length > 0) { %>
+  <div class="explore-section">
+    <h2 class="section-title">مستخدمون مقترحون</h2>
+    <div class="suggestions-grid">
+      <% suggestions.forEach(function(s) { %>
+      <div class="suggestion-card">
+        <img src="<%= s.avatar || '/images/default-avatar.svg' %>" alt="" loading="lazy">
+        <div class="suggestion-card-info">
+          <a href="/<%= s.username %>"><strong><%= s.display_name %></strong></a>
+          <span>@<%= s.username %></span>
+          <% if (s.bio) { %><p class="suggestion-bio"><%= s.bio.substring(0, 60) %></p><% } %>
+        </div>
+        <form action="/follow" method="POST">
+          <input type="hidden" name="username" value="<%= s.username %>">
+          <button type="submit" class="btn btn-sm btn-primary">متابعة</button>
+        </form>
+      </div>
+      <% }); %>
+    </div>
+  </div>
+  <% } %>
+</div>
+
+<%- include('partials/footer') %>

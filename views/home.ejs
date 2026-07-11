@@ -1,0 +1,282 @@
+<%- include('partials/head', { title: 'الرئيسية' }) %>
+
+<div class="home-layout">
+  <!-- Left Sidebar -->
+  <aside class="sidebar sidebar-left">
+    <!-- User Card -->
+    <div class="user-card">
+      <a href="/<%= user.username %>" class="user-card-avatar">
+        <img src="<%= user.avatar %>" alt="<%= user.display_name %>" loading="lazy">
+      </a>
+      <a href="/<%= user.username %>" class="user-card-name">
+        <strong><%= user.display_name %></strong>
+        <span>@<%= user.username %></span>
+      </a>
+      <div class="user-card-stats">
+        <a href="/<%= user.username %>/following">
+          <strong><%= user.following_count %></strong>
+          <span>متابَعين</span>
+        </a>
+        <a href="/<%= user.username %>/followers">
+          <strong><%= user.followers_count %></strong>
+          <span>متابِعون</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Follow Requests -->
+    <% if (followRequests && followRequests.length > 0) { %>
+    <div class="sidebar-section">
+      <h3 class="sidebar-title">طلبات المتابعة</h3>
+      <% followRequests.forEach(function(req) { %>
+      <div class="request-item">
+        <img src="<%= req.avatar || '/images/default-avatar.svg' %>" alt="" loading="lazy">
+        <div class="request-info">
+          <a href="/<%= req.username %>"><strong><%= req.display_name %></strong></a>
+          <span>@<%= req.username %></span>
+        </div>
+        <div class="request-actions">
+          <form action="/follow/accept" method="POST">
+            <input type="hidden" name="id" value="<%= req.id %>">
+            <button type="submit" class="btn btn-sm btn-primary">قبول</button>
+          </form>
+          <form action="/follow/reject" method="POST">
+            <input type="hidden" name="id" value="<%= req.id %>">
+            <button type="submit" class="btn btn-sm btn-ghost">رفض</button>
+          </form>
+        </div>
+      </div>
+      <% }); %>
+    </div>
+    <% } %>
+
+    <!-- Friend Requests -->
+    <% if (friendRequests && friendRequests.length > 0) { %>
+    <div class="sidebar-section">
+      <h3 class="sidebar-title">طلبات الصداقة</h3>
+      <% friendRequests.forEach(function(req) { %>
+      <div class="request-item">
+        <img src="<%= req.avatar || '/images/default-avatar.svg' %>" alt="" loading="lazy">
+        <div class="request-info">
+          <a href="/<%= req.username %>"><strong><%= req.display_name %></strong></a>
+          <span>@<%= req.username %></span>
+        </div>
+        <div class="request-actions">
+          <form action="/friends/accept" method="POST">
+            <input type="hidden" name="id" value="<%= req.id %>">
+            <button type="submit" class="btn btn-sm btn-primary">قبول</button>
+          </form>
+          <form action="/friends/reject" method="POST">
+            <input type="hidden" name="id" value="<%= req.id %>">
+            <button type="submit" class="btn btn-sm btn-ghost">رفض</button>
+          </form>
+        </div>
+      </div>
+      <% }); %>
+    </div>
+    <% } %>
+
+    <!-- Suggestions -->
+    <% if (suggestions && suggestions.length > 0) { %>
+    <div class="sidebar-section">
+      <h3 class="sidebar-title">مقترحات لك</h3>
+      <% suggestions.forEach(function(s) { %>
+      <div class="suggestion-item">
+        <img src="<%= s.avatar || '/images/default-avatar.svg' %>" alt="" loading="lazy">
+        <div class="suggestion-info">
+          <a href="/<%= s.username %>"><strong><%= s.display_name %></strong></a>
+          <span>@<%= s.username %></span>
+        </div>
+        <form action="/follow" method="POST">
+          <input type="hidden" name="username" value="<%= s.username %>">
+          <button type="submit" class="btn btn-sm btn-outline">متابعة</button>
+        </form>
+      </div>
+      <% }); %>
+    </div>
+    <% } %>
+  </aside>
+
+  <!-- Feed -->
+  <div class="feed-column">
+    <!-- Create Post -->
+    <div class="create-post-card">
+      <form id="createPostForm" action="/posts" method="POST" enctype="multipart/form-data">
+        <div class="create-post-header">
+          <img src="<%= user.avatar %>" alt="" class="create-post-avatar" loading="lazy">
+          <textarea name="content" id="postContent" placeholder="ما الذي يدور في ذهنك؟" rows="3" required></textarea>
+        </div>
+        <div class="create-post-image-preview" id="imagePreview" style="display:none">
+          <img id="previewImg" src="" alt="">
+          <button type="button" class="remove-image-btn" id="removeImage">&times;</button>
+        </div>
+        <div class="create-post-footer">
+          <div class="create-post-actions">
+            <label class="attach-btn" title="إرفاق صورة">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+              <input type="file" name="image" id="postImage" accept="image/*" hidden>
+            </label>
+            <select name="visibility" class="visibility-select">
+              <option value="public">عام</option>
+              <option value="followers">متابعين فقط</option>
+              <option value="private">خاص</option>
+            </select>
+          </div>
+          <button type="submit" class="btn btn-primary">نشر</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Posts -->
+    <div class="posts-feed" id="postsFeed">
+      <% if (posts && posts.length > 0) { %>
+        <% posts.forEach(function(post) { %>
+        <article class="post-card" data-post-id="<%= post.id %>">
+          <!-- Post Header -->
+          <div class="post-header">
+            <img src="<%= post.avatar || '/images/default-avatar.svg' %>" alt="" class="post-avatar" loading="lazy">
+            <div class="post-header-info">
+              <div class="post-header-names">
+                <a href="/<%= post.username %>" class="post-author"><%= post.display_name %></a>
+                <% if (post.is_verified) { %>
+                  <svg class="verified-badge" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+                <% } %>
+                <a href="/<%= post.username %>" class="post-username">@<%= post.username %></a>
+                <% if (post.is_edited) { %><span class="edited-badge">معدّل</span><% } %>
+              </div>
+              <div class="post-meta">
+                <a href="/posts/<%= post.id %>" class="post-time" data-time="<%= post.created_at %>"></a>
+                <% if (post.visibility && post.visibility !== 'public') { %>
+                  <span class="visibility-icon"><% if (post.visibility === 'private') { %><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><% } else if (post.visibility === 'friends') { %><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><% } else { %><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><% } %></span>
+                <% } %>
+                <% if (post.is_pinned) { %>
+                  <span class="pin-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="17" x2="12" y2="22"/><path d="M5 17h14v-1.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6h1a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4h1v4.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24Z"/></svg> مثبّت</span>
+                <% } %>
+              </div>
+            </div>
+            <% if (post.user_id === user.id) { %>
+            <div class="post-menu">
+              <button class="post-menu-btn" onclick="togglePostMenu(this)">⋯</button>
+              <div class="post-menu-dropdown" style="display:none">
+                <button onclick="editPost(<%= post.id %>)" class="menu-item">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>
+                  تعديل
+                </button>
+                <button onclick="changeVisibility(<%= post.id %>)" class="menu-item">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                  تغيير الرؤية
+                </button>
+                <button onclick="togglePin(<%= post.id %>, <%= post.is_pinned %>)" class="menu-item">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="17" x2="12" y2="22"/><path d="M5 17h14v-1.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6h1a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4h1v4.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24Z"/></svg>
+                  <%= post.is_pinned ? 'إلغاء التثبيت' : 'تثبيت' %>
+                </button>
+                <hr>
+                <button onclick="deletePost(<%= post.id %>)" class="menu-item danger">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+                  حذف
+                </button>
+              </div>
+            </div>
+            <% } %>
+          </div>
+
+          <!-- Repost Indicator -->
+          <% if (post.repost_original_id) { %>
+          <div class="repost-indicator">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+            <a href="/<%= post.repost_username %>"><%= post.repost_display_name %></a> أعاد النشر
+          </div>
+          <% } %>
+
+          <!-- Post Content -->
+          <div class="post-content">
+            <%= post.content.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" rel="noopener">$1</a>').replace(/@(\w+)/g,'<a href="/$1" class="mention">@$1</a>').replace(/#(\S+)/g,'<a href="/search?q=%23$1" class="hashtag">#$1</a>').replace(/\n/g,'<br>') %>
+          </div>
+
+          <!-- Post Image -->
+          <% if (post.image) { %>
+          <div class="post-image">
+            <img src="<%= post.image %>" alt="" loading="lazy">
+          </div>
+          <% } %>
+
+          <!-- Post Stats -->
+          <div class="post-stats">
+            <% if (post.views_count > 0) { %>
+            <span class="stat-views">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+              <%= post.views_count %>
+            </span>
+            <% } %>
+            <% if (post.reposts_count > 0) { %>
+            <span class="stat-reposts">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+              <%= post.reposts_count %> إعادة نشر
+            </span>
+            <% } %>
+          </div>
+
+          <!-- Post Actions -->
+          <div class="post-actions">
+            <button class="action-btn like-btn <%= post.is_liked ? 'active' : '' %>" onclick="toggleLike(<%= post.id %>, this)" title="إعجاب">
+              <svg viewBox="0 0 24 24" fill="<%= post.is_liked ? 'currentColor' : 'none' %>" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+              <span><%= post.likes_count || 0 %></span>
+            </button>
+            <a href="/posts/<%= post.id %>" class="action-btn" title="تعليق">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>
+              <span><%= post.comments_count || 0 %></span>
+            </a>
+            <button class="action-btn repost-btn" onclick="repostPost(<%= post.id %>, this)" title="إعادة نشر">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+              <span><%= post.reposts_count || 0 %></span>
+            </button>
+            <button class="action-btn save-btn <%= post.is_saved ? 'active' : '' %>" onclick="toggleSave(<%= post.id %>, this)" title="حفظ">
+              <svg viewBox="0 0 24 24" fill="<%= post.is_saved ? 'currentColor' : 'none' %>" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>
+            </button>
+          </div>
+
+          <!-- Quick Comment -->
+          <div class="quick-comment">
+            <img src="<%= user.avatar %>" alt="" loading="lazy">
+            <form class="quick-comment-form" action="/posts/<%= post.id %>/comments" method="POST">
+              <input type="text" name="content" placeholder="اكتب تعليقاً..." required>
+              <button type="submit" class="btn btn-sm btn-primary">إرسال</button>
+            </form>
+          </div>
+        </article>
+        <% }); %>
+      <% } else { %>
+      <div class="empty-state">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>
+        <p>لا توجد منشورات بعد</p>
+        <span>ابدأ بالنشر أو تابع أشخاصاً لمشاهدة المحتوى هنا</span>
+      </div>
+      <% } %>
+    </div>
+  </div>
+
+  <!-- Right Sidebar -->
+  <aside class="sidebar sidebar-right">
+    <!-- Friends Online -->
+    <div class="sidebar-section">
+      <h3 class="sidebar-title">الأصدقاء المتصلون</h3>
+      <div class="online-friends" id="onlineFriends">
+        <span class="no-data">لا يوجد أصدقاء متصلون حالياً</span>
+      </div>
+    </div>
+
+    <!-- Quick Links -->
+    <div class="sidebar-section">
+      <h3 class="sidebar-title">روابط سريعة</h3>
+      <ul class="quick-links">
+        <li><a href="/explore">استكشاف</a></li>
+        <li><a href="/friends">الأصدقاء</a></li>
+        <li><a href="/saved/posts">المحفوظات</a></li>
+        <li><a href="/messages">الرسائل</a></li>
+        <li><a href="/settings">الإعدادات</a></li>
+      </ul>
+    </div>
+  </aside>
+</div>
+
+<%- include('partials/footer') %>

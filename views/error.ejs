@@ -1,0 +1,11 @@
+<%- include('partials/head', { title: 'خطأ' }) %>
+
+<div class="error-layout">
+  <div class="error-card glass-card">
+    <div class="error-code">404</div>
+    <h2><%= typeof message !== 'undefined' ? message : 'حدث خطأ' %></h2>
+    <a href="/" class="btn btn-primary">العودة للرئيسية</a>
+  </div>
+</div>
+
+<%- include('partials/footer') %>

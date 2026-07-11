@@ -1,0 +1,128 @@
+<%- include('partials/head', { title: 'الأصدقاء' }) %>
+
+<div class="friends-page">
+  <div class="friends-header">
+    <h2>الأصدقاء</h2>
+  </div>
+
+  <!-- Tabs -->
+  <div class="friends-tabs">
+    <button class="friends-tab <%= activeTab === 'all' ? 'active' : '' %>" onclick="switchFriendsTab('all')">جميع الأصدقاء</button>
+    <button class="friends-tab <%= activeTab === 'pending' ? 'active' : '' %>" onclick="switchFriendsTab('pending')">طلبات واردة</button>
+    <button class="friends-tab <%= activeTab === 'sent' ? 'active' : '' %>" onclick="switchFriendsTab('sent')">طلبات مُرسلة</button>
+    <button class="friends-tab <%= activeTab === 'suggestions' ? 'active' : '' %>" onclick="switchFriendsTab('suggestions')">مقترحات</button>
+  </div>
+
+  <!-- All Friends -->
+  <div class="friends-tab-content <%= activeTab === 'all' ? 'active' : '' %>" id="tab-all">
+    <% if (typeof friends !== 'undefined' && friends && friends.length > 0) { %>
+    <div class="friends-grid">
+      <% friends.forEach(function(f) { %>
+      <div class="friend-card">
+        <a href="/<%= f.username %>">
+          <img src="<%= f.avatar || '/images/default-avatar.svg' %>" alt="" loading="lazy">
+          <strong><%= f.display_name %></strong>
+          <span>@<%= f.username %></span>
+        </a>
+        <form action="/friends/remove" method="POST">
+          <input type="hidden" name="username" value="<%= f.username %>">
+          <button type="submit" class="btn btn-sm btn-outline">إلغاء الصداقة</button>
+        </form>
+      </div>
+      <% }); %>
+    </div>
+    <% } else { %>
+    <div class="empty-state">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      <p>لا يوجد أصدقاء حتى الآن</p>
+      <span>أضف أصدقاء جدد من قسم المقترحات</span>
+    </div>
+    <% } %>
+  </div>
+
+  <!-- Pending Requests -->
+  <div class="friends-tab-content <%= activeTab === 'pending' ? 'active' : '' %>" id="tab-pending" style="display:none">
+    <% if (typeof pendingRequests !== 'undefined' && pendingRequests && pendingRequests.length > 0) { %>
+    <div class="friends-list">
+      <% pendingRequests.forEach(function(req) { %>
+      <div class="friend-request-item">
+        <img src="<%= req.avatar || '/images/default-avatar.svg' %>" alt="" loading="lazy">
+        <div class="request-info">
+          <a href="/<%= req.username %>"><strong><%= req.display_name %></strong></a>
+          <span>@<%= req.username %></span>
+          <span class="request-time" data-time="<%= req.created_at %>"></span>
+        </div>
+        <div class="request-actions">
+          <form action="/friends/accept" method="POST">
+            <input type="hidden" name="id" value="<%= req.id %>">
+            <button type="submit" class="btn btn-sm btn-primary">قبول</button>
+          </form>
+          <form action="/friends/reject" method="POST">
+            <input type="hidden" name="id" value="<%= req.id %>">
+            <button type="submit" class="btn btn-sm btn-ghost">رفض</button>
+          </form>
+        </div>
+      </div>
+      <% }); %>
+    </div>
+    <% } else { %>
+    <div class="empty-state">
+      <p>لا توجد طلبات صداقة واردة</p>
+    </div>
+    <% } %>
+  </div>
+
+  <!-- Sent Requests -->
+  <div class="friends-tab-content <%= activeTab === 'sent' ? 'active' : '' %>" id="tab-sent" style="display:none">
+    <% if (typeof sentRequests !== 'undefined' && sentRequests && sentRequests.length > 0) { %>
+    <div class="friends-list">
+      <% sentRequests.forEach(function(req) { %>
+      <div class="friend-request-item">
+        <img src="<%= req.avatar || '/images/default-avatar.svg' %>" alt="" loading="lazy">
+        <div class="request-info">
+          <a href="/<%= req.username %>"><strong><%= req.display_name %></strong></a>
+          <span>@<%= req.username %></span>
+          <span class="request-time" data-time="<%= req.created_at %>"></span>
+        </div>
+        <form action="/friends/cancel" method="POST">
+          <input type="hidden" name="id" value="<%= req.id %>">
+          <button type="submit" class="btn btn-sm btn-ghost">إلغاء الطلب</button>
+        </form>
+      </div>
+      <% }); %>
+    </div>
+    <% } else { %>
+    <div class="empty-state">
+      <p>لا توجد طلبات مُرسلة</p>
+    </div>
+    <% } %>
+  </div>
+
+  <!-- Suggestions -->
+  <div class="friends-tab-content <%= activeTab === 'suggestions' ? 'active' : '' %>" id="tab-suggestions" style="display:none">
+    <% if (typeof suggestions !== 'undefined' && suggestions && suggestions.length > 0) { %>
+    <div class="friends-grid">
+      <% suggestions.forEach(function(s) { %>
+      <div class="friend-card">
+        <a href="/<%= s.username %>">
+          <img src="<%= s.avatar || '/images/default-avatar.svg' %>" alt="" loading="lazy">
+          <strong><%= s.display_name %></strong>
+          <span>@<%= s.username %></span>
+          <% if (s.mutual_friends > 0) { %><p class="mutual-friends"><%= s.mutual_friends %> أصدقاء مشتركون</p><% } %>
+        </a>
+        <form action="/friends/request" method="POST">
+          <input type="hidden" name="username" value="<%= s.username %>">
+          <button type="submit" class="btn btn-sm btn-primary">إضافة صديق</button>
+        </form>
+      </div>
+      <% }); %>
+    </div>
+    <% } else { %>
+    <div class="empty-state">
+      <p>لا توجد مقترحات حالياً</p>
+    </div>
+    <% } %>
+  </div>
+</div>
+
+<%- include('partials/footer') %>

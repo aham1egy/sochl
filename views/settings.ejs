@@ -1,0 +1,199 @@
+<%- include('partials/head', { title: 'الإعدادات' }) %>
+
+<div class="settings-page">
+  <div class="settings-layout">
+    <!-- Settings Nav -->
+    <aside class="settings-nav">
+      <a href="/settings" class="settings-nav-item <%= activeTab === 'profile' ? 'active' : '' %>">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        <span>الملف الشخصي</span>
+      </a>
+      <a href="/settings/privacy" class="settings-nav-item <%= activeTab === 'privacy' ? 'active' : '' %>">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+        <span>الخصوصية</span>
+      </a>
+      <a href="/settings/security" class="settings-nav-item <%= activeTab === 'security' ? 'active' : '' %>">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        <span>الأمان</span>
+      </a>
+      <a href="/settings#account" class="settings-nav-item <%= activeTab === 'account' ? 'active' : '' %>">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+        <span>الحساب</span>
+      </a>
+    </aside>
+
+    <!-- Settings Content -->
+    <div class="settings-content">
+
+      <!-- Profile Tab -->
+      <div class="settings-panel <%= activeTab === 'profile' ? 'active' : '' %>" id="panel-profile" style="<%= activeTab !== 'profile' ? 'display:none' : '' %>">
+        <h2>الملف الشخصي</h2>
+        <form action="/settings/profile" method="POST" enctype="multipart/form-data" class="settings-form">
+          <div class="form-group">
+            <label>الصورة الشخصية</label>
+            <div class="avatar-upload">
+              <img src="<%= profile.avatar || user.avatar %>" alt="" id="settingsAvatar" loading="lazy">
+              <input type="file" name="avatar" accept="image/*" onchange="uploadSettingsAvatar(this)">
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="display_name">الاسم المعروض</label>
+            <input type="text" name="display_name" id="display_name" value="<%= profile.display_name || user.display_name %>" required>
+          </div>
+          <div class="form-group">
+            <label for="bio">النبذة</label>
+            <textarea name="bio" id="bio" rows="3"><%= profile.bio || user.bio || '' %></textarea>
+          </div>
+          <div class="form-group">
+            <label for="location">الموقع</label>
+            <input type="text" name="location" id="location" value="<%= profile.location || user.location || '' %>">
+          </div>
+          <div class="form-group">
+            <label for="website">الموقع الإلكتروني</label>
+            <input type="url" name="website" id="website" value="<%= profile.website || user.website || '' %>" placeholder="https://">
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="birth_date">تاريخ الميلاد</label>
+              <input type="date" name="birth_date" id="birth_date" value="<%= profile.birth_date || user.birth_date || '' %>">
+            </div>
+            <div class="form-group">
+              <label for="gender">الجنس</label>
+              <select name="gender" id="gender">
+                <option value="">-- اختر --</option>
+                <option value="male" <%= (profile.gender || user.gender) === 'male' ? 'selected' : '' %>>ذكر</option>
+                <option value="female" <%= (profile.gender || user.gender) === 'female' ? 'selected' : '' %>>أنثى</option>
+                <option value="other" <%= (profile.gender || user.gender) === 'other' ? 'selected' : '' %>>آخر</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="checkbox-label">
+              <input type="checkbox" name="is_private" <%= (profile.is_private !== undefined ? profile.is_private : user.is_private) ? 'checked' : '' %>>
+              <span>حساب خاص</span>
+            </label>
+          </div>
+          <button type="submit" class="btn btn-primary">حفظ التغييرات</button>
+        </form>
+      </div>
+
+      <!-- Privacy Tab -->
+      <div class="settings-panel <%= activeTab === 'privacy' ? 'active' : '' %>" id="panel-privacy" style="<%= activeTab !== 'privacy' ? 'display:none' : '' %>">
+        <h2>الخصوصية</h2>
+        <form action="/settings/privacy" method="POST" class="settings-form">
+          <div class="form-group">
+            <label class="toggle-label">
+              <span>السماح بالإشارات</span>
+              <label class="toggle-switch">
+                <input type="checkbox" name="allow_mentions" <%= (privacySettings && privacySettings.allow_mentions !== undefined ? privacySettings.allow_mentions : (user.allow_mentions !== false)) ? 'checked' : '' %>>
+                <span class="toggle-slider"></span>
+              </label>
+            </label>
+            <small>السماح للآخرين بالإشارة إليك في المنشورات</small>
+          </div>
+          <div class="form-group">
+            <label for="allow_messages_from">من يمكنه إرسال الرسائل</label>
+            <select name="allow_messages_from" id="allow_messages_from">
+              <option value="everyone" <%= (privacySettings ? privacySettings.allow_messages_from : (user.allow_messages_from || 'everyone')) === 'everyone' ? 'selected' : '' %>>الجميع</option>
+              <option value="friends" <%= (privacySettings ? privacySettings.allow_messages_from : user.allow_messages_from) === 'friends' ? 'selected' : '' %>>الأصدقاء فقط</option>
+              <option value="nobody" <%= (privacySettings ? privacySettings.allow_messages_from : user.allow_messages_from) === 'nobody' ? 'selected' : '' %>>لا أحد</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="toggle-label">
+              <span>إظهار حالة الاتصال</span>
+              <label class="toggle-switch">
+                <input type="checkbox" name="show_online_status" <%= (privacySettings && privacySettings.show_online_status !== undefined ? privacySettings.show_online_status : (user.show_online_status !== false)) ? 'checked' : '' %>>
+                <span class="toggle-slider"></span>
+              </label>
+            </label>
+            <small>السماح للآخرين برؤية حالتك عبر الإنترنت</small>
+          </div>
+          <div class="form-group">
+            <label class="toggle-label">
+              <span>إظهار النشاط</span>
+              <label class="toggle-switch">
+                <input type="checkbox" name="show_activity" <%= (privacySettings && privacySettings.show_activity !== undefined ? privacySettings.show_activity : (user.show_activity !== false)) ? 'checked' : '' %>>
+                <span class="toggle-slider"></span>
+              </label>
+            </label>
+            <small>إظهار نشاطك الأخير في ملفك الشخصي</small>
+          </div>
+          <button type="submit" class="btn btn-primary">حفظ التغييرات</button>
+        </form>
+      </div>
+
+      <!-- Security Tab -->
+      <div class="settings-panel <%= activeTab === 'security' ? 'active' : '' %>" id="panel-security" style="<%= activeTab !== 'security' ? 'display:none' : '' %>">
+        <h2>الأمان</h2>
+
+        <!-- Change Password -->
+        <div class="settings-section">
+          <h3>تغيير كلمة المرور</h3>
+          <form action="/settings/change-password" method="POST" class="settings-form">
+            <div class="form-group">
+              <label for="current_password">كلمة المرور الحالية</label>
+              <input type="password" name="current_password" id="current_password" required>
+            </div>
+            <div class="form-group">
+              <label for="new_password">كلمة المرور الجديدة</label>
+              <input type="password" name="new_password" id="new_password" required minlength="8">
+            </div>
+            <div class="form-group">
+              <label for="confirm_password">تأكيد كلمة المرور</label>
+              <input type="password" name="confirm_password" id="confirm_password" required minlength="8">
+            </div>
+            <button type="submit" class="btn btn-primary">تغيير كلمة المرور</button>
+          </form>
+        </div>
+
+        <!-- Blocked Users -->
+        <div class="settings-section">
+          <h3>إدارة الحظر</h3>
+          <% if (typeof blocked !== 'undefined' && blocked && blocked.length > 0) { %>
+          <div class="blocked-list">
+            <% blocked.forEach(function(bu) { %>
+            <div class="blocked-user-item">
+              <img src="<%= bu.avatar || '/images/default-avatar.svg' %>" alt="" loading="lazy">
+              <div class="blocked-user-info">
+                <a href="/<%= bu.username %>"><strong><%= bu.display_name %></strong></a>
+                <span>@<%= bu.username %></span>
+              </div>
+              <form action="/unblock" method="POST">
+                <input type="hidden" name="username" value="<%= bu.username %>">
+                <button type="submit" class="btn btn-sm btn-outline">إلغاء الحظر</button>
+              </form>
+            </div>
+            <% }); %>
+          </div>
+          <% } else { %>
+          <p class="no-data">لا يوجد مستخدمون محظورون</p>
+          <% } %>
+        </div>
+      </div>
+
+      <!-- Account Tab -->
+      <div class="settings-panel <%= activeTab === 'account' ? 'active' : '' %>" id="panel-account" style="<%= activeTab !== 'account' ? 'display:none' : '' %>">
+        <h2>الحساب</h2>
+        <div class="danger-zone">
+          <h3>منطقة الخطر</h3>
+          <p>حذف الحساب سيؤدي إلى حذف جميع بياناتك بشكل نهائي ولا يمكن التراجع عنه.</p>
+          <button class="btn btn-danger" onclick="confirmDeleteAccount()">حذف الحساب</button>
+          <div id="deleteConfirm" style="display:none" class="delete-confirm">
+            <p>هل أنت متأكد؟ اكتب اسم المستخدم "<strong><%= user.username %></strong>" للتأكيد</p>
+            <form action="/delete-account" method="POST">
+              <input type="text" name="confirm_username" placeholder="<%= user.username %>" required>
+              <div class="form-actions">
+                <button type="submit" class="btn btn-danger">حذف نهائياً</button>
+                <button type="button" class="btn btn-ghost" onclick="document.getElementById('deleteConfirm').style.display='none'">إلغاء</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<%- include('partials/footer') %>

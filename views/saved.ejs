@@ -1,0 +1,64 @@
+<%- include('partials/head', { title: 'المحفوظات' }) %>
+
+<div class="saved-page">
+  <div class="saved-header">
+    <h2>المنشورات المحفوظة</h2>
+  </div>
+
+  <div class="saved-feed">
+    <% if (posts && posts.length > 0) { %>
+      <% posts.forEach(function(post) { %>
+      <article class="post-card" data-post-id="<%= post.id %>">
+        <div class="post-header">
+          <img src="<%= post.avatar || '/images/default-avatar.svg' %>" alt="" class="post-avatar" loading="lazy">
+          <div class="post-header-info">
+            <div class="post-header-names">
+              <a href="/<%= post.username %>" class="post-author"><%= post.display_name %></a>
+              <% if (post.is_verified) { %>
+                <svg class="verified-badge" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+              <% } %>
+              <a href="/<%= post.username %>" class="post-username">@<%= post.username %></a>
+              <% if (post.is_edited) { %><span class="edited-badge">معدّل</span><% } %>
+            </div>
+            <div class="post-meta">
+              <a href="/posts/<%= post.id %>" class="post-time" data-time="<%= post.created_at %>"></a>
+            </div>
+          </div>
+        </div>
+        <div class="post-content">
+          <%= post.content.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" rel="noopener">$1</a>').replace(/@(\w+)/g,'<a href="/$1" class="mention">@$1</a>').replace(/#(\S+)/g,'<a href="/search?q=%23$1" class="hashtag">#$1</a>').replace(/\n/g,'<br>') %>
+        </div>
+        <% if (post.image) { %>
+        <div class="post-image"><img src="<%= post.image %>" alt="" loading="lazy"></div>
+        <% } %>
+        <div class="post-stats">
+          <% if (post.views_count > 0) { %>
+          <span class="stat-views"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg> <%= post.views_count %></span>
+          <% } %>
+        </div>
+        <div class="post-actions">
+          <button class="action-btn like-btn <%= post.is_liked ? 'active' : '' %>" onclick="toggleLike(<%= post.id %>, this)">
+            <svg viewBox="0 0 24 24" fill="<%= post.is_liked ? 'currentColor' : 'none' %>" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+            <span><%= post.likes_count || 0 %></span>
+          </button>
+          <a href="/posts/<%= post.id %>" class="action-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>
+            <span><%= post.comments_count || 0 %></span>
+          </a>
+          <button class="action-btn save-btn active" onclick="toggleSave(<%= post.id %>, this)" title="إزالة من المحفوظات">
+            <svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>
+          </button>
+        </div>
+      </article>
+      <% }); %>
+    <% } else { %>
+    <div class="empty-state">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>
+      <p>لا توجد منشورات محفوظة</p>
+      <span>احفظ المنشورات المفضلة لديك للعودة إليها لاحقاً</span>
+    </div>
+    <% } %>
+  </div>
+</div>
+
+<%- include('partials/footer') %>

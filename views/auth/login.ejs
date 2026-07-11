@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#09090b">
+  <title>تسجيل الدخول | Nexus</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>N</text></svg>">
+  <style>
+    .auth-page {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #09090b;
+      position: relative;
+      overflow: hidden;
+    }
+    .auth-page::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background:
+        radial-gradient(ellipse at 20% 50%, rgba(124, 58, 237, 0.15) 0%, transparent 50%),
+        radial-gradient(ellipse at 80% 20%, rgba(59, 130, 246, 0.1) 0%, transparent 50%),
+        radial-gradient(ellipse at 50% 80%, rgba(124, 58, 237, 0.08) 0%, transparent 50%);
+      pointer-events: none;
+    }
+    .particles-bg {
+      position: absolute;
+      top: 0; left: 0; right: 0; bottom: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    .particle {
+      position: absolute;
+      width: 2px;
+      height: 2px;
+      background: rgba(124, 58, 237, 0.4);
+      border-radius: 50%;
+      animation: float-up linear infinite;
+    }
+    @keyframes float-up {
+      0% { transform: translateY(100vh) scale(0); opacity: 0; }
+      10% { opacity: 1; }
+      90% { opacity: 1; }
+      100% { transform: translateY(-10vh) scale(1); opacity: 0; }
+    }
+    .auth-card {
+      position: relative;
+      z-index: 1;
+      background: rgba(255, 255, 255, 0.03);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 24px;
+      padding: 48px 40px;
+      width: 100%;
+      max-width: 420px;
+      margin: 20px;
+      box-shadow: 0 32px 64px rgba(0, 0, 0, 0.4);
+    }
+    .auth-logo {
+      text-align: center;
+      margin-bottom: 32px;
+    }
+    .auth-logo svg {
+      width: 56px;
+      height: 56px;
+    }
+    .auth-logo h1 {
+      font-size: 28px;
+      font-weight: 800;
+      background: linear-gradient(135deg, #7c3aed, #3b82f6);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-top: 12px;
+    }
+    .auth-form .form-group {
+      margin-bottom: 20px;
+    }
+    .auth-form label {
+      display: block;
+      font-size: 14px;
+      font-weight: 500;
+      color: rgba(255, 255, 255, 0.7);
+      margin-bottom: 8px;
+    }
+    .auth-form input {
+      width: 100%;
+      padding: 14px 16px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      color: #fff;
+      font-family: 'Tajawal', sans-serif;
+      font-size: 15px;
+      transition: all 0.3s;
+      box-sizing: border-box;
+    }
+    .auth-form input:focus {
+      outline: none;
+      border-color: #7c3aed;
+      box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.2);
+    }
+    .auth-form input::placeholder {
+      color: rgba(255, 255, 255, 0.3);
+    }
+    .auth-form .btn-primary {
+      width: 100%;
+      padding: 14px;
+      font-size: 16px;
+      font-weight: 700;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #7c3aed, #3b82f6);
+      border: none;
+      color: #fff;
+      cursor: pointer;
+      transition: all 0.3s;
+      font-family: 'Tajawal', sans-serif;
+    }
+    .auth-form .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(124, 58, 237, 0.4);
+    }
+    .auth-form .error-msg {
+      background: rgba(239, 68, 68, 0.1);
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      color: #ef4444;
+      padding: 12px;
+      border-radius: 12px;
+      font-size: 14px;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+    .auth-link {
+      text-align: center;
+      margin-top: 24px;
+      color: rgba(255, 255, 255, 0.5);
+      font-size: 14px;
+    }
+    .auth-link a {
+      color: #7c3aed;
+      text-decoration: none;
+      font-weight: 500;
+    }
+    .auth-link a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body class="theme-dark">
+  <div class="auth-page">
+    <!-- Particle Background -->
+    <div class="particles-bg" id="particles"></div>
+
+    <div class="auth-card">
+      <div class="auth-logo">
+        <svg viewBox="0 0 56 56" fill="none">
+          <path d="M28 4L50 15V41L28 52L6 41V15L28 4Z" stroke="url(#authLogoGrad)" stroke-width="2.5" fill="none"/>
+          <path d="M28 16L40 23V37L28 44L16 37V23L28 16Z" fill="url(#authLogoGrad)" opacity="0.3"/>
+          <circle cx="28" cy="28" r="7" fill="url(#authLogoGrad)"/>
+          <defs><linearGradient id="authLogoGrad" x1="6" y1="4" x2="50" y2="52"><stop stop-color="#7c3aed"/><stop offset="1" stop-color="#3b82f6"/></linearGradient></defs>
+        </svg>
+        <h1>Nexus</h1>
+      </div>
+
+      <form class="auth-form" action="/auth/login" method="POST">
+        <% if (typeof error !== 'undefined' && error) { %>
+        <div class="error-msg"><%= error %></div>
+        <% } %>
+
+        <div class="form-group">
+          <label for="username">اسم المستخدم أو البريد الإلكتروني</label>
+          <input type="text" name="username" id="username" placeholder="أدخل اسم المستخدم أو البريد" required autofocus>
+        </div>
+
+        <div class="form-group">
+          <label for="password">كلمة المرور</label>
+          <input type="password" name="password" id="password" placeholder="أدخل كلمة المرور" required>
+        </div>
+
+        <button type="submit" class="btn-primary">تسجيل الدخول</button>
+      </form>
+
+      <p class="auth-link">
+        ليس لديك حساب؟ <a href="/auth/register">إنشاء حساب جديد</a>
+      </p>
+    </div>
+  </div>
+
+  <script>
+    // Generate particles
+    (function() {
+      var container = document.getElementById('particles');
+      if (!container) return;
+      for (var i = 0; i < 50; i++) {
+        var p = document.createElement('div');
+        p.className = 'particle';
+        p.style.left = Math.random() * 100 + '%';
+        p.style.animationDuration = (Math.random() * 10 + 8) + 's';
+        p.style.animationDelay = (Math.random() * 10) + 's';
+        p.style.width = p.style.height = (Math.random() * 3 + 1) + 'px';
+        p.style.background = Math.random() > 0.5 ? 'rgba(124, 58, 237, 0.4)' : 'rgba(59, 130, 246, 0.4)';
+        container.appendChild(p);
+      }
+    })();
+  </script>
+</body>
+</html>

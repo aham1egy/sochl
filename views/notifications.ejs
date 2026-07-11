@@ -1,0 +1,115 @@
+<%- include('partials/head', { title: 'الإشعارات' }) %>
+
+<div class="notifications-page">
+  <div class="notifications-header">
+    <h2>الإشعارات</h2>
+    <% if (typeof notifications !== 'undefined' && notifications && notifications.length > 0) { %>
+    <form action="/notifications/clear" method="POST" class="clear-notifications-form">
+      <button type="submit" class="btn btn-sm btn-ghost">مسح الكل</button>
+    </form>
+    <% } %>
+  </div>
+
+  <!-- Follow Requests Section -->
+  <% if (typeof followRequests !== 'undefined' && followRequests && followRequests.length > 0) { %>
+  <div class="notif-section">
+    <h3 class="notif-section-title">طلبات المتابعة</h3>
+    <div class="notif-list">
+      <% followRequests.forEach(function(req) { %>
+      <div class="notif-item request-notif">
+        <img src="<%= req.avatar || '/images/default-avatar.svg' %>" alt="" loading="lazy">
+        <div class="notif-content">
+          <p><a href="/<%= req.username %>"><strong><%= req.display_name %></strong></a> يطلب متابعتك</p>
+          <span class="notif-time" data-time="<%= req.created_at %>"></span>
+        </div>
+        <div class="notif-actions">
+          <form action="/follow/accept" method="POST">
+            <input type="hidden" name="id" value="<%= req.id %>">
+            <button type="submit" class="btn btn-sm btn-primary">قبول</button>
+          </form>
+          <form action="/follow/reject" method="POST">
+            <input type="hidden" name="id" value="<%= req.id %>">
+            <button type="submit" class="btn btn-sm btn-ghost">رفض</button>
+          </form>
+        </div>
+      </div>
+      <% }); %>
+    </div>
+  </div>
+  <% } %>
+
+  <!-- Friend Requests Section -->
+  <% if (typeof friendRequests !== 'undefined' && friendRequests && friendRequests.length > 0) { %>
+  <div class="notif-section">
+    <h3 class="notif-section-title">طلبات الصداقة</h3>
+    <div class="notif-list">
+      <% friendRequests.forEach(function(req) { %>
+      <div class="notif-item request-notif">
+        <img src="<%= req.avatar || '/images/default-avatar.svg' %>" alt="" loading="lazy">
+        <div class="notif-content">
+          <p><a href="/<%= req.username %>"><strong><%= req.display_name %></strong></a> أرسل لك طلب صداقة</p>
+          <span class="notif-time" data-time="<%= req.created_at %>"></span>
+        </div>
+        <div class="notif-actions">
+          <form action="/friends/accept" method="POST">
+            <input type="hidden" name="id" value="<%= req.id %>">
+            <button type="submit" class="btn btn-sm btn-primary">قبول</button>
+          </form>
+          <form action="/friends/reject" method="POST">
+            <input type="hidden" name="id" value="<%= req.id %>">
+            <button type="submit" class="btn btn-sm btn-ghost">رفض</button>
+          </form>
+        </div>
+      </div>
+      <% }); %>
+    </div>
+  </div>
+  <% } %>
+
+  <!-- Notifications List -->
+  <div class="notif-section">
+    <div class="notif-list" id="notifList">
+      <% if (typeof notifications !== 'undefined' && notifications && notifications.length > 0) { %>
+        <% notifications.forEach(function(notif) { %>
+        <a href="<%
+          if (notif.target_type === 'post') { %>/posts/<%= notif.target_id %><%
+          } else if (notif.target_type === 'user') { %>/<%= notif.username %><%
+          } else if (notif.target_type === 'conversation') { %>/messages/<%= notif.target_id %><%
+          } else { %>#<% } %>"
+          class="notif-item <%= notif.is_read ? '' : 'unread' %>">
+          <div class="notif-icon">
+            <% if (notif.type === 'like') { %>
+              <svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+            <% } else if (notif.type === 'comment') { %>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>
+            <% } else if (notif.type === 'follow') { %>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
+            <% } else if (notif.type === 'repost') { %>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+            <% } else if (notif.type === 'friend_request') { %>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            <% } else if (notif.type === 'mention') { %>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-3.92 7.94"/></svg>
+            <% } else { %>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+            <% } %>
+          </div>
+          <img src="<%= notif.avatar || '/images/default-avatar.svg' %>" alt="" class="notif-avatar" loading="lazy">
+          <div class="notif-content">
+            <p><%= notif.message %></p>
+            <span class="notif-time" data-time="<%= notif.created_at %>"></span>
+          </div>
+        </a>
+        <% }); %>
+      <% } else if ((typeof followRequests === 'undefined' || !followRequests || followRequests.length === 0) && (typeof friendRequests === 'undefined' || !friendRequests || friendRequests.length === 0)) { %>
+      <div class="empty-state">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+        <p>لا توجد إشعارات</p>
+        <span>ستظهر الإشعارات هنا عند تفاعل الآخرين معك</span>
+      </div>
+      <% } %>
+    </div>
+  </div>
+</div>
+
+<%- include('partials/footer') %>
